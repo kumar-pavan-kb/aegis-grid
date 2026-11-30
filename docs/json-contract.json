@@ -1,0 +1,185 @@
+﻿{
+  "incidentKey": "AEGIS-1",
+  "incidentTitle": "AWS eu-central-1 Outage Impacting SEPA Instant Clearing",
+  "lastUpdated": "2026-11-29T10:00:00.000Z",
+  "dataSource": "MOCK_PREVIEW",
+  "overallRiskScore": 86,
+  "nodes": [
+    {
+      "id": "aws-euc1",
+      "label": "AWS eu-central-1 Region",
+      "category": "INFRASTRUCTURE",
+      "severity": "CRITICAL",
+      "ownerTeam": "Cloud Platform SRE",
+      "rtoMinutes": 30,
+      "isRootCause": true,
+      "metadata": {
+        "region": "eu-central-1",
+        "tier": "Tier-0",
+        "activeClientsAffected": 48500
+      }
+    },
+    {
+      "id": "core-ledger",
+      "label": "Core Banking Ledger",
+      "category": "MICROSERVICE",
+      "severity": "CRITICAL",
+      "ownerTeam": "Core Ledger Engineering",
+      "rtoMinutes": 45,
+      "metadata": {
+        "region": "eu-central-1",
+        "tier": "Tier-0",
+        "activeClientsAffected": 48500
+      }
+    },
+    {
+      "id": "sepa-gateway",
+      "label": "SEPA Instant Clearing Gateway",
+      "category": "PAYMENT_RAIL",
+      "severity": "CRITICAL",
+      "ownerTeam": "Payments & Clearing Ops",
+      "rtoMinutes": 60,
+      "metadata": {
+        "region": "EU",
+        "tier": "Tier-0",
+        "activeClientsAffected": 48500
+      }
+    },
+    {
+      "id": "swift-adapter",
+      "label": "Cross-Border SWIFT Adapter",
+      "category": "PAYMENT_RAIL",
+      "severity": "HIGH",
+      "ownerTeam": "Settlement Systems",
+      "rtoMinutes": 90,
+      "metadata": {
+        "region": "Global",
+        "tier": "Tier-1",
+        "activeClientsAffected": 6200
+      }
+    },
+    {
+      "id": "fraud-scoring",
+      "label": "Real-Time Fraud Scoring",
+      "category": "MICROSERVICE",
+      "severity": "MEDIUM",
+      "ownerTeam": "Financial Crime Tech",
+      "rtoMinutes": 120,
+      "metadata": {
+        "region": "eu-central-1",
+        "tier": "Tier-1"
+      }
+    },
+    {
+      "id": "thales-hsm",
+      "label": "Thales Cloud HSM Keys",
+      "category": "VENDOR",
+      "severity": "HIGH",
+      "ownerTeam": "Cryptographic Security",
+      "rtoMinutes": 45,
+      "metadata": {
+        "region": "eu-central-1",
+        "tier": "Tier-0"
+      }
+    },
+    {
+      "id": "dora-filing",
+      "label": "DORA Major Incident Filing",
+      "category": "REGULATORY_PROCESS",
+      "severity": "CRITICAL",
+      "ownerTeam": "Operational Risk & Compliance",
+      "rtoMinutes": 240,
+      "metadata": {
+        "region": "EU",
+        "tier": "Regulatory"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-1",
+      "source": "aws-euc1",
+      "target": "core-ledger",
+      "relationship": "HOSTS",
+      "isImpactedPath": true
+    },
+    {
+      "id": "e-2",
+      "source": "aws-euc1",
+      "target": "thales-hsm",
+      "relationship": "PROVIDED_BY",
+      "isImpactedPath": true
+    },
+    {
+      "id": "e-3",
+      "source": "core-ledger",
+      "target": "sepa-gateway",
+      "relationship": "SETTLES_VIA",
+      "isImpactedPath": true
+    },
+    {
+      "id": "e-4",
+      "source": "core-ledger",
+      "target": "swift-adapter",
+      "relationship": "SETTLES_VIA",
+      "isImpactedPath": true
+    },
+    {
+      "id": "e-5",
+      "source": "core-ledger",
+      "target": "fraud-scoring",
+      "relationship": "DEPENDS_ON",
+      "isImpactedPath": false
+    },
+    {
+      "id": "e-6",
+      "source": "sepa-gateway",
+      "target": "dora-filing",
+      "relationship": "DEPENDS_ON",
+      "isImpactedPath": true
+    }
+  ],
+  "materialityCriteria": [
+    {
+      "id": "crit-1",
+      "code": "DORA-ART18-1A",
+      "title": "Critical Payment Rail Degraded > 2 Hours",
+      "description": "SEPA Instant Clearing throughput degraded beyond regulatory tolerance window.",
+      "autoDetected": true,
+      "checked": true,
+      "thresholdValue": "142 mins observed (Threshold: 120 mins)"
+    },
+    {
+      "id": "crit-2",
+      "code": "DORA-ART18-1B",
+      "title": "Affected Clients Exceed Materiality Threshold",
+      "description": "High volume of payment clients experiencing delayed or failed settlement.",
+      "autoDetected": true,
+      "checked": true,
+      "thresholdValue": "48,500 clients (Threshold: 10,000)"
+    },
+    {
+      "id": "crit-3",
+      "code": "DORA-ART18-1C",
+      "title": "Critical Function / Core Ledger Impact Confirmed",
+      "description": "Confirm whether Core Banking Ledger failover requires formal regulatory escalation.",
+      "autoDetected": false,
+      "checked": false,
+      "thresholdValue": "Tier-0 Core Function"
+    },
+    {
+      "id": "crit-4",
+      "code": "DORA-ART18-2",
+      "title": "Repeated Incident Within 6-Month Window",
+      "description": "Check if a materially similar regional incident occurred in the past 180 days.",
+      "autoDetected": false,
+      "checked": false,
+      "thresholdValue": "0 prior incidents in 180d"
+    }
+  ],
+  "approvalGate": {
+    "status": "PENDING_REVIEW",
+    "requiredRole": "Operational Risk Officer",
+    "isMaterialIncident": true
+  }
+}
