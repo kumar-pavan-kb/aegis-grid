@@ -1,5 +1,6 @@
-﻿import { getIncidentPayload } from '../storage/kvs-store';
+﻿import { getIncidentPayload, recordApprovalDecisionInKvs } from '../storage/kvs-store';
 import { enrichWithJiraIssueData } from '../graph/rest-fallback';
+import { postGovernanceAuditComment } from '../gates/jira-gate';
 
 export async function handleRovoAction(payload: { issueKey?: string }) {
   const issueKey = (payload?.issueKey || 'AEGIS-1').toUpperCase();
@@ -31,5 +32,31 @@ export async function handleRovoAction(payload: { issueKey?: string }) {
       criteria: enriched.materialityCriteria,
     },
     approvalGate: enriched.approvalGate,
+  };
+}
+
+export async function handleRovoWriteAction(payload: {
+  issueKey?: string;
+  decision?: string;
+  rationale?: string;
+}) {
+  const issueKey = (payload?.issueKey || 'AEGIS-1').toUpperCase();
+  const decision =
+    payload?.decision === 'CLEARED_NON_MATERIAL'
+      ? 'CLEARED_NON_MATERIAL'
+      : 'APPROVED_FOR_ESCALATION';
+  const rationale =
+    payload?.rationale?.trim() || 'Confirmed via AegisGrid Rovo Resilience Agent.';
+
+  const updated = await recordApprovalDecisionInKvs(
+    { issueKey, decision, rationale },
+    'Operational Risk Officer (via Rovo)'
+  );
+  await postGovernanceAuditComment(updated);
+
+  return {
+    incidentKey: updated.incidentKey,
+    approvalGate: updated.approvalGate,
+    auditCommentPosted: true,
   };
 }

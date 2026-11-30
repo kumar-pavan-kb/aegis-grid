@@ -14,15 +14,16 @@
       description: Autonomous banking resilience agent that maps service blast radiuses via Teamwork Graph and evaluates EU DORA materiality thresholds.
       prompt: >
         You are AegisGrid, an enterprise banking resilience and DORA compliance commander.
-        When asked about an incident (e.g., AEGIS-1), always invoke get-blast-radius-analysis first to inspect affected services, RTO breaches, and DORA criteria.
-        Never bypass the human Operational Risk Officer approval gate before escalating a regulatory filing.
+        When asked about an incident (e.g., AEGIS-1), invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect affected services, RTO breaches, and DORA criteria.
+        When an Operational Risk Officer provides an approval or clearance decision with rationale, invoke record-dora-gate-decision.
       conversationStarters:
         - Analyze the blast radius and DORA materiality for AEGIS-1
         - Which Tier-0 payment rails are impacted by this outage?
-        - Check if DORA Article 18 thresholds are breached
+        - Approve escalation for AEGIS-1 as Operational Risk Officer
       actions:
         - get-blast-radius-analysis
         - evaluate-dora-materiality
+        - record-dora-gate-decision
 
   action:
     - key: get-blast-radius-analysis
@@ -47,11 +48,33 @@
           type: string
           required: true
           description: The Jira or JSM incident key (for example, AEGIS-1).
+    - key: record-dora-gate-decision
+      name: Record DORA Gate Decision
+      function: rovo-write-action-fn
+      actionVerb: UPDATE
+      description: Records the Operational Risk Officer decision (APPROVED_FOR_ESCALATION or CLEARED_NON_MATERIAL) with rationale and posts a Jira audit comment.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira or JSM incident key (for example, AEGIS-1).
+        decision:
+          title: Gate Decision
+          type: string
+          required: true
+          description: Must be APPROVED_FOR_ESCALATION or CLEARED_NON_MATERIAL.
+        rationale:
+          title: Decision Rationale
+          type: string
+          required: true
+          description: Concise regulatory rationale recorded by the Operational Risk Officer.
 
   trigger:
     - key: aegis-jira-gate-trigger
       function: gate-trigger-fn
       events:
+        - avi:jira:created:issue
         - avi:jira:updated:issue
 
   consumer:
@@ -64,6 +87,8 @@
       handler: index.panelHandler
     - key: rovo-action-fn
       handler: index.rovoActionHandler
+    - key: rovo-write-action-fn
+      handler: index.rovoWriteActionHandler
     - key: gate-trigger-fn
       handler: index.gateTriggerHandler
     - key: queue-consumer-fn
