@@ -1,21 +1,109 @@
-modules:
+﻿modules:
   jira:issuePanel:
-    - key: aegis-grid-hello-world-panel
+    - key: aegis-grid-blast-radius-panel
       resource: main
       resolver:
-        function: resolver
-      viewportSize: medium
-      title: aegis-grid
+        function: panel-resolver
+      viewportSize: large
+      title: AegisGrid Resilience
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: aegis-grid-resilience-agent
+      name: AegisGrid Resilience Agent
+      description: Autonomous banking resilience agent that maps service blast radiuses via Teamwork Graph and evaluates EU DORA materiality thresholds.
+      prompt: >
+        You are AegisGrid, an enterprise banking resilience and DORA compliance commander.
+        When asked about an incident (e.g., AEGIS-1), invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect affected services, RTO breaches, and DORA criteria.
+        When an Operational Risk Officer provides an approval or clearance decision with rationale, invoke record-dora-gate-decision.
+      conversationStarters:
+        - Analyze the blast radius and DORA materiality for AEGIS-1
+        - Which Tier-0 payment rails are impacted by this outage?
+        - Approve escalation for AEGIS-1 as Operational Risk Officer
+      actions:
+        - get-blast-radius-analysis
+        - evaluate-dora-materiality
+        - record-dora-gate-decision
+
+  action:
+    - key: get-blast-radius-analysis
+      name: Get Blast Radius Analysis
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Retrieves the dependency blast-radius graph, impacted Tier-0 services, and composite risk score for a Jira incident key.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira or JSM incident key (for example, AEGIS-1).
+    - key: evaluate-dora-materiality
+      name: Evaluate DORA Materiality
+      function: rovo-action-fn
+      actionVerb: GET
+      description: Evaluates EU DORA Article 18 materiality criteria and current human approval gate status for an incident.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira or JSM incident key (for example, AEGIS-1).
+    - key: record-dora-gate-decision
+      name: Record DORA Gate Decision
+      function: rovo-write-action-fn
+      actionVerb: UPDATE
+      description: Records the Operational Risk Officer decision (APPROVED_FOR_ESCALATION or CLEARED_NON_MATERIAL) with rationale and posts a Jira audit comment.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira or JSM incident key (for example, AEGIS-1).
+        decision:
+          title: Gate Decision
+          type: string
+          required: true
+          description: Must be APPROVED_FOR_ESCALATION or CLEARED_NON_MATERIAL.
+        rationale:
+          title: Decision Rationale
+          type: string
+          required: true
+          description: Concise regulatory rationale recorded by the Operational Risk Officer.
+
+  trigger:
+    - key: aegis-jira-gate-trigger
+      function: gate-trigger-fn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+
+  consumer:
+    - key: aegis-async-enrichment-consumer
+      queue: aegis-enrichment-queue
+      function: queue-consumer-fn
+
   function:
-    - key: resolver
-      handler: index.handler
+    - key: panel-resolver
+      handler: index.panelHandler
+    - key: rovo-action-fn
+      handler: index.rovoActionHandler
+    - key: rovo-write-action-fn
+      handler: index.rovoWriteActionHandler
+    - key: gate-trigger-fn
+      handler: index.gateTriggerHandler
+    - key: queue-consumer-fn
+      handler: index.queueConsumerHandler
+
 resources:
   - key: main
     path: static/hello-world/build
+
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work
+    - storage:app
+
 app:
   runtime:
     name: nodejs24.x
