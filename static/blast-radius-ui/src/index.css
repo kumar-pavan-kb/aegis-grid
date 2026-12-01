@@ -451,3 +451,21 @@ body {
   font-size: 13px;
   font-weight: 600;
 }
+.gate-actions button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.gate-actions button:first-child {
+  background: var(--brand-blue);
+  color: #ffffff;
+  border-color: var(--brand-blue);
+}
+.gate-actions button:first-child:hover:not(:disabled) {
+  background: var(--brand-blue-hover);
+}

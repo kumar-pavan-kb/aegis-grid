@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { BlastRadiusEdge, BlastRadiusNode } from '../types/contract';
 
 interface BlastRadiusGraphProps {
@@ -115,7 +115,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
 
         <div className="panel-header-right">
           <span className="meta-pill">
-            {nodes.length} Services Â· {edges.length} Links Â· {impactedCount} Impacted Paths
+            {nodes.length} Services • {edges.length} Links • {impactedCount} Impacted Paths
           </span>
           <div className="view-toggle" role="group" aria-label="Graph view mode">
             <button
@@ -253,7 +253,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     strokeWidth={isSelected ? 2.6 : 1.6}
                   />
                   <text x={12} y={20} fontSize="9" fontWeight="700" fill={stroke}>
-                    {node.severity} Â· RTO {node.rtoMinutes}m
+                    {node.severity} • RTO {node.rtoMinutes}m
                   </text>
                   <text x={12} y={37} fontSize="11.5" fontWeight="700" fill="#1f2328">
                     {node.label.length > 25 ? `${node.label.slice(0, 24)}â€¦` : node.label}
@@ -275,7 +275,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
             >
               <div className="edge-route">
                 <strong>{edge.source}</strong>
-                <span>â†’</span>
+                <span>-></span>
                 <strong>{edge.target}</strong>
               </div>
               <div className="edge-meta">
@@ -328,8 +328,8 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     key={`${edge.source}-${edge.target}-${idx}`}
                     className={edge.isImpactedPath ? 'edge-impacted' : 'edge-normal'}
                   >
-                    <code>{edge.source}</code> â†’ <code>{edge.target}</code> ({edge.relationship})
-                    {edge.isImpactedPath ? ' Â· Impacted Path' : ''}
+                    <code>{edge.source}</code> -> <code>{edge.target}</code> ({edge.relationship})
+                    {edge.isImpactedPath ? ' • Impacted Path' : ''}
                   </li>
                 ))}
               </ul>
