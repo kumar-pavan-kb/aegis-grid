@@ -256,7 +256,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     {node.severity} • RTO {node.rtoMinutes}m
                   </text>
                   <text x={12} y={37} fontSize="11.5" fontWeight="700" fill="#1f2328">
-                    {node.label.length > 28 ? `\...` : node.label}
+                    {node.label.length > 29 ? `${node.label.slice(0, 27)}...` : node.label}
                   </text>
                   <text x={12} y={55} fontSize="9.5" fill="#57606a">
                     {node.category.replace('_', ' ')}
