@@ -96,7 +96,7 @@
 
 resources:
   - key: main
-    path: static/hello-world/build
+    path: static/blast-radius-ui/build
 
 permissions:
   scopes:

@@ -42,7 +42,7 @@ export async function enforceTransitionGuardrail(
   toStatus: string,
   payload: AegisContractPayload
 ): Promise<void> {
-  const blockedTargets = ['resolved', 'closed', 'done', 'escalated'];
+  const blockedTargets = ['resolved', 'closed', 'done', 'completed', 'escalated'];
   const normalizedStatus = toStatus.trim().toLowerCase();
 
   if (
