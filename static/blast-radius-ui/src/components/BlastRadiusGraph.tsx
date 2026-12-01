@@ -275,7 +275,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
             >
               <div className="edge-route">
                 <strong>{edge.source}</strong>
-                <span>-></span>
+                <span>&rarr;</span>
                 <strong>{edge.target}</strong>
               </div>
               <div className="edge-meta">
@@ -328,7 +328,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     key={`${edge.source}-${edge.target}-${idx}`}
                     className={edge.isImpactedPath ? 'edge-impacted' : 'edge-normal'}
                   >
-                    <code>{edge.source}</code> -> <code>{edge.target}</code> ({edge.relationship})
+                    <code>{edge.source}</code> &rarr; <code>{edge.target}</code> ({edge.relationship})
                     {edge.isImpactedPath ? ' • Impacted Path' : ''}
                   </li>
                 ))}
