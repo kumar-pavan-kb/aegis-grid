@@ -469,3 +469,14 @@ body {
 .gate-actions button:first-child:hover:not(:disabled) {
   background: var(--brand-blue-hover);
 }
+
+html, body, svg, text, button, input, textarea {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.topology-svg text {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  shape-rendering: geometricPrecision;
+}

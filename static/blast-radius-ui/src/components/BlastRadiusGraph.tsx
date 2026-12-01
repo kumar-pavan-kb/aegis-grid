@@ -208,7 +208,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     x={midX}
                     y={(y1 + y2) / 2 + 2}
                     textAnchor="middle"
-                    fontSize="8.5"
+                    fontSize="10.5"
                     fontWeight="600"
                     fill={edge.isImpactedPath ? '#cf222e' : '#57606a'}
                   >
@@ -252,13 +252,13 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     stroke={stroke}
                     strokeWidth={isSelected ? 2.6 : 1.6}
                   />
-                  <text x={12} y={20} fontSize="9" fontWeight="700" fill={stroke}>
+                  <text x={12} y={20} fontSize="10" fontWeight="700" fill={stroke}>
                     {node.severity} • RTO {node.rtoMinutes}m
                   </text>
-                  <text x={12} y={37} fontSize="11.5" fontWeight="700" fill="#1f2328">
+                  <text x={12} y={37} fontSize="12.5" fontWeight="700" fill="#1f2328">
                     {node.label.length > 29 ? `${node.label.slice(0, 27)}...` : node.label}
                   </text>
-                  <text x={12} y={55} fontSize="9.5" fill="#57606a">
+                  <text x={12} y={55} fontSize="10.5" fill="#57606a">
                     {node.category.replace('_', ' ')}
                   </text>
                 </g>
