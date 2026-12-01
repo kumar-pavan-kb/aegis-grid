@@ -92,7 +92,6 @@ aegis-grid/
 
 ## Local Build & Deployment
 
-## Local Build & Deployment
 
 ### Linux / macOS (`bash` / `zsh`)
 
