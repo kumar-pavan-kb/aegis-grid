@@ -14,10 +14,10 @@ interface PositionedNode {
   height: number;
 }
 
-const NODE_W = 210;
+const NODE_W = 200;
 const NODE_H = 74;
-const SVG_W = 920;
-const SVG_H = 330;
+const SVG_W = 1140;
+const SVG_H = 360;
 
 function computeLayout(nodes: BlastRadiusNode[], edges: BlastRadiusEdge[]): PositionedNode[] {
   const depthMap = new Map<string, number>();
@@ -256,7 +256,7 @@ export const BlastRadiusGraph: React.FC<BlastRadiusGraphProps> = ({ nodes, edges
                     {node.severity} • RTO {node.rtoMinutes}m
                   </text>
                   <text x={12} y={37} fontSize="11.5" fontWeight="700" fill="#1f2328">
-                    {node.label.length > 25 ? `${node.label.slice(0, 24)}â€¦` : node.label}
+                    {node.label.length > 28 ? `\...` : node.label}
                   </text>
                   <text x={12} y={55} fontSize="9.5" fill="#57606a">
                     {node.category.replace('_', ' ')}
