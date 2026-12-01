@@ -35,7 +35,7 @@ aegis-grid/
 Quick Judge Testing Guide (Installed App)
 1.Open any Jira Service Management incident (e.g., AEGIS-1) on your test site.
 2.Click the AegisGrid Resilience issue action icon below the issue summary to open the panel.
-3.Click Reset Demo in the top-right corner of the panel to load the baseline AWS eu-central-1       outage simulation (86/100 risk score).
+3.Click Reset Demo in the top-right corner of the panel to load the baseline AWS eu-central-1 outage simulation (86/100 risk score).
 4.Explore Topology: Click service nodes in the Topology Map (or switch to Dependency List) to inspect RTOs, owner teams, and impacted links.
 5.Evaluate Materiality & Approval Gate: Toggle checklist items under EU DORA Article 18 Materiality Checklist, enter a rationale in Operational Risk Officer Approval Gate, and click Approve for Escalation.
 6.Evaluate Materiality & Approval Gate: Toggle checklist items under EU DORA Article 18 Materiality Checklist, enter a rationale in Operational Risk Officer Approval Gate, and click Approve for Escalation.
