@@ -1,0 +1,123 @@
+.app-shell {
+  font-family: system-ui, -apple-system, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.incident-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+.incident-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.node-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.node-card {
+  text-align: left;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 12px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.node-high-severity {
+  border-width: 2px;
+  border-color: #cf222e;
+}
+
+.node-impacted {
+  background: #fff8c5;
+}
+
+.node-selected {
+  outline: 2px solid #0969da;
+}
+
+.checklist-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checklist-row {
+  border: 1px solid #d8dee4;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.checklist-label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.gate-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.error-banner {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #ffebe9;
+  color: #cf222e;
+  border: 1px solid #ff8182;
+}
