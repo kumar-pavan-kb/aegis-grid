@@ -1,4 +1,4 @@
-export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+﻿export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 
 export type ApprovalDecision = 'APPROVED_FOR_ESCALATION' | 'CLEARED_NON_MATERIAL';
 
@@ -11,6 +11,7 @@ export interface BlastRadiusNode {
   severity: SeverityLevel;
   ownerTeam: string;
   rtoMinutes: number;
+  isRootCause?: boolean;
 }
 
 export interface BlastRadiusEdge {
