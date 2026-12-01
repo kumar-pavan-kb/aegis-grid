@@ -480,3 +480,15 @@ html, body, svg, text, button, input, textarea {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   shape-rendering: geometricPrecision;
 }
+.gate-form > p,
+.gate-form .gate-error,
+.gate-form .validation-error {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  font-size: 12px;
+  font-weight: 600;
+}
