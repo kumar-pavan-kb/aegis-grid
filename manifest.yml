@@ -16,14 +16,17 @@
         You are AegisGrid, an enterprise banking resilience and DORA compliance commander.
         When asked about an incident (e.g., AEGIS-1), invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect affected services, RTO breaches, and DORA criteria.
         When an Operational Risk Officer provides an approval or clearance decision with rationale, invoke record-dora-gate-decision.
+        When asked to draft, generate, or export an EU DORA Article 19 regulatory notification or SLA deadline report, invoke generate-dora-art19-report and present the complete Markdown filing clearly.
       conversationStarters:
         - Analyze the blast radius and DORA materiality for AEGIS-1
         - Which Tier-0 payment rails are impacted by this outage?
         - Approve escalation for AEGIS-1 as Operational Risk Officer
+        - Draft the EU DORA Article 19 initial notification for AEGIS-1
       actions:
         - get-blast-radius-analysis
         - evaluate-dora-materiality
         - record-dora-gate-decision
+        - generate-dora-art19-report
 
   action:
     - key: get-blast-radius-analysis
@@ -69,6 +72,17 @@
           type: string
           required: true
           description: Concise regulatory rationale recorded by the Operational Risk Officer.
+    - key: generate-dora-art19-report
+      name: Generate DORA Article 19 Report
+      function: rovo-art19-report-fn
+      actionVerb: GET
+      description: Generates the EU DORA Article 19(4)(a) initial incident notification filing with 4-hour and 72-hour regulatory SLA deadlines.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira or JSM incident key (for example, AEGIS-1).
 
   trigger:
     - key: aegis-jira-gate-trigger
@@ -95,12 +109,15 @@
       handler: index.rovoActionHandler
     - key: rovo-write-action-fn
       handler: index.rovoWriteActionHandler
+    - key: rovo-art19-report-fn
+      handler: index.rovoArt19ReportHandler
     - key: gate-trigger-fn
       handler: index.gateTriggerHandler
     - key: queue-consumer-fn
       handler: index.queueConsumerHandler
-    - key: workflow-validator-fn  
+    - key: workflow-validator-fn
       handler: index.workflowValidatorHandler
+
 resources:
   - key: main
     path: static/blast-radius-ui/build

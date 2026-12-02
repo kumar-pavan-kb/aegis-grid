@@ -1,6 +1,10 @@
 ﻿import { Queue } from '@forge/events';
 import { panelHandler } from './panel/resolvers';
-import { handleRovoAction, handleRovoWriteAction } from './rovo/actions';
+import {
+  handleGenerateArt19Report,
+  handleRovoAction,
+  handleRovoWriteAction,
+} from './rovo/actions';
 import { getIncidentPayload, saveIncidentPayload } from './storage/kvs-store';
 import { enrichWithJiraIssueData } from './graph/rest-fallback';
 import { enforceTransitionGuardrail } from './gates/jira-gate';
@@ -19,6 +23,10 @@ export const rovoWriteActionHandler = async (payload: {
   rationale?: string;
 }) => {
   return handleRovoWriteAction(payload);
+};
+
+export const rovoArt19ReportHandler = async (payload: { issueKey?: string }) => {
+  return handleGenerateArt19Report(payload);
 };
 
 export const gateTriggerHandler = async (event: {
@@ -45,6 +53,7 @@ export const queueConsumerHandler = async (event: { body?: { issueKey?: string }
   await saveIncidentPayload(enriched);
   console.log(`[AegisGrid Queue Consumer] Refreshed blast radius in KVS for ${issueKey}`);
 };
+
 export const workflowValidatorHandler = async (event: {
   issue?: { key?: string };
 }) => {
