@@ -12,6 +12,7 @@ Under the **EU Digital Operational Resilience Act (DORA)**—specifically **Arti
 
 During high-severity infrastructure disruptions (such as a regional cloud outage affecting payment clearing and core ledgers), incident responders face three operational bottlenecks inside Jira Service Management (JSM):
 1. **Fragmented Blast-Radius Visibility:** Engineers see a ticket or SLA countdown, but struggle to immediately trace how an infrastructure fault cascades into payment rails (e.g., SEPA Instant Clearing, SWIFT), cryptographic key services (HSM), real-time fraud controls, and regulatory filing workflows—alongside each component's Recovery Time Objective (RTO) and owning team.
+
 2. **Ad-Hoc Materiality & Regulatory Filing:** Evaluating DORA Article 18 thresholds and assembling Article 19(4)(a) initial notifications within a strict 4-hour clock often happens in scattered chats or spreadsheets rather than a stateful, export-ready workflow tied directly to the incident.
 3. **Unenforced Risk Sign-Off & Premature Ticket Closure:** Escalating or closing a major incident requires an explicit **Operational Risk Officer** decision backed by documented rationale—enforced at the Jira workflow level rather than relying on manual honor-system checks.
 
