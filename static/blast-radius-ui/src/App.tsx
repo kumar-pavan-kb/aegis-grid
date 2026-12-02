@@ -1,4 +1,5 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
+import { view } from '@forge/bridge';
 import {
   getBlastRadiusData,
   resetDemoState,
@@ -11,9 +12,24 @@ import { DoraArt19Panel } from './components/DoraArt19Panel';
 import { DoraChecklist } from './components/DoraChecklist';
 import type { AegisContractPayload, ApprovalDecision } from './types/contract';
 
-const DEFAULT_ISSUE_KEY = 'AEGIS-1';
+const FALLBACK_ISSUE_KEY = 'AEGIS-1';
+
+async function resolveActiveIssueKey(): Promise<string> {
+  try {
+    const context = await view.getContext();
+    const issueKey = (context as { extension?: { issue?: { key?: string } } })?.extension?.issue
+      ?.key;
+    if (issueKey && typeof issueKey === 'string') {
+      return issueKey.toUpperCase();
+    }
+  } catch {
+    // Fallback when rendered outside Jira issue context
+  }
+  return FALLBACK_ISSUE_KEY;
+}
 
 export function App() {
+  const [activeIssueKey, setActiveIssueKey] = useState<string>(FALLBACK_ISSUE_KEY);
   const [data, setData] = useState<AegisContractPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +41,9 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const payload = await getBlastRadiusData(DEFAULT_ISSUE_KEY);
+      const detectedKey = await resolveActiveIssueKey();
+      setActiveIssueKey(detectedKey);
+      const payload = await getBlastRadiusData(detectedKey);
       setData(payload);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load blast radius data.');
@@ -44,7 +62,7 @@ export function App() {
     setError(null);
     try {
       const updated = await toggleChecklistItem({
-        issueKey: data.incidentKey || DEFAULT_ISSUE_KEY,
+        issueKey: data.incidentKey || activeIssueKey,
         itemId,
         checked,
       });
@@ -62,7 +80,7 @@ export function App() {
     setError(null);
     try {
       const updated = await submitApprovalGate({
-        issueKey: data.incidentKey || DEFAULT_ISSUE_KEY,
+        issueKey: data.incidentKey || activeIssueKey,
         decision,
         rationale,
       });
@@ -75,7 +93,7 @@ export function App() {
   };
 
   const handleResetDemo = async () => {
-    const targetKey = data?.incidentKey || DEFAULT_ISSUE_KEY;
+    const targetKey = data?.incidentKey || activeIssueKey;
     setIsResetting(true);
     setError(null);
     try {
@@ -111,6 +129,13 @@ export function App() {
     <main className="app-shell">
       <header className="incident-header">
         <div className="incident-title-group">
+          <img
+            src="./aegis-logo.svg"
+            alt="AegisGrid Logo"
+            width={34}
+            height={34}
+            style={{ borderRadius: '8px', flexShrink: 0 }}
+          />
           <span className="incident-key">{data.incidentKey}</span>
           <h1>{data.incidentTitle}</h1>
           <span className="datasource-badge">{data.dataSource}</span>

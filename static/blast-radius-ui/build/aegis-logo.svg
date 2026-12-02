@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="aegisBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0747A6"/>
+      <stop offset="55%" stop-color="#0052CC"/>
+      <stop offset="100%" stop-color="#00B8D9"/>
+    </linearGradient>
+    <linearGradient id="aegisGlow" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#B3D4FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#aegisBg)"/>
+  <path d="M32 13L47 19.5V31.2C47 40.8 40.6 49.4 32 52C23.4 49.4 17 40.8 17 31.2V19.5L32 13Z" stroke="url(#aegisGlow)" stroke-width="2.6" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="32" cy="24" r="3.2" fill="#36B37E"/>
+  <circle cx="24" cy="35" r="2.8" fill="#FFFFFF"/>
+  <circle cx="40" cy="35" r="2.8" fill="#FFFFFF"/>
+  <circle cx="32" cy="42" r="2.8" fill="#79F2C0"/>
+  <path d="M32 27.2L25.6 32.8M32 27.2L38.4 32.8M26.2 36.8L30 40.3M37.8 36.8L34 40.3" stroke="#E6FCFF" stroke-width="2" stroke-linecap="round"/>
+</svg>

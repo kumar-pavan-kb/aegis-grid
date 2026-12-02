@@ -5,6 +5,7 @@ import {
   ToggleChecklistInput,
 } from '../types/contract';
 import seedContract from '../../docs/json-contract.json';
+import { enrichWithJiraIssueData } from '../graph/rest-fallback';
 
 const keyFor = (issueKey: string) => `aegis:incident:${issueKey.toUpperCase()}`;
 
@@ -22,7 +23,7 @@ export async function getIncidentPayload(issueKey: string): Promise<AegisContrac
   if (existing) {
     return existing;
   }
-  const initial = buildSeedPayload(normalized);
+  const initial = await enrichWithJiraIssueData(buildSeedPayload(normalized));
   await kvs.set(keyFor(normalized), initial);
   return initial;
 }
@@ -75,7 +76,8 @@ export async function recordApprovalDecisionInKvs(
 }
 
 export async function resetIncidentInKvs(issueKey: string): Promise<AegisContractPayload> {
-  const fresh = buildSeedPayload(issueKey);
-  await kvs.set(keyFor(issueKey), fresh);
+  const normalized = issueKey.toUpperCase();
+  const fresh = await enrichWithJiraIssueData(buildSeedPayload(normalized));
+  await kvs.set(keyFor(normalized), fresh);
   return fresh;
 }
