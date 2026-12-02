@@ -52,7 +52,7 @@ export async function enrichWithJiraIssueData(
     return {
       ...payload,
       incidentTitle: summary || payload.incidentTitle,
-      dataSource: 'REST_FALLBACK',
+      dataSource: 'JIRA_ENRICHED',
       nodes,
       edges,
     };
@@ -61,3 +61,4 @@ export async function enrichWithJiraIssueData(
     return payload;
   }
 }
+

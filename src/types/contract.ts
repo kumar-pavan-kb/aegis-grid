@@ -57,7 +57,7 @@ export interface AegisContractPayload {
   incidentKey: string;
   incidentTitle: string;
   lastUpdated: string;
-  dataSource: 'TEAMWORK_GRAPH' | 'REST_FALLBACK' | 'MOCK_PREVIEW';
+  dataSource: 'TEAMWORK_GRAPH' | 'REST_FALLBACK' | 'JIRA_ENRICHED' | 'MOCK_PREVIEW';
   overallRiskScore: number;
   nodes: BlastNode[];
   edges: BlastEdge[];
@@ -80,3 +80,4 @@ export interface SubmitApprovalGateInput {
 export interface ResetDemoInput {
   issueKey: string;
 }
+

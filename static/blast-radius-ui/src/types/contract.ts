@@ -48,3 +48,4 @@ export interface AegisContractPayload {
   materialityCriteria: MaterialityCriterion[];
   approvalGate: ApprovalGateState;
 }
+
