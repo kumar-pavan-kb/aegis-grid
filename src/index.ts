@@ -17,12 +17,15 @@ export const rovoActionHandler = async (payload: { issueKey?: string }) => {
   return handleRovoAction(payload);
 };
 
-export const rovoWriteActionHandler = async (payload: {
-  issueKey?: string;
-  decision?: string;
-  rationale?: string;
-}) => {
-  return handleRovoWriteAction(payload);
+export const rovoWriteActionHandler = async (
+  payload: {
+    issueKey?: string;
+    decision?: string;
+    rationale?: string;
+  },
+  context?: { accountId?: string }
+) => {
+  return handleRovoWriteAction(payload, context);
 };
 
 export const rovoArt19ReportHandler = async (payload: { issueKey?: string }) => {
@@ -59,7 +62,10 @@ export const workflowValidatorHandler = async (event: {
 }) => {
   const issueKey = event?.issue?.key;
   if (!issueKey) {
-    return { result: true };
+    return {
+      result: false,
+      errorMessage: 'Blocked by AegisGrid EU DORA Gate: Unable to verify Jira issue context.',
+    };
   }
 
   const state = await getIncidentPayload(issueKey);

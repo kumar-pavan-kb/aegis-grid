@@ -25,7 +25,7 @@ async function resolveActiveIssueKey(): Promise<string> {
   } catch {
     // Fallback when rendered outside Jira issue context
   }
-  return FALLBACK_ISSUE_KEY;
+  throw new Error('Open AegisGrid Resilience from a Jira issue to load incident telemetry.');
 }
 
 export function App() {
@@ -182,3 +182,4 @@ export function App() {
 }
 
 export default App;
+

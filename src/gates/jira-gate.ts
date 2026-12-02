@@ -1,8 +1,8 @@
 ﻿import api, { route } from '@forge/api';
 import { AegisContractPayload } from '../types/contract';
 
-async function addJiraComment(issueKey: string, text: string): Promise<void> {
-  await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+async function addJiraComment(issueKey: string, text: string): Promise<boolean> {
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
@@ -21,9 +21,15 @@ async function addJiraComment(issueKey: string, text: string): Promise<void> {
       },
     }),
   });
+
+  if (!res.ok) {
+    console.warn(`Jira comment POST failed for ${issueKey}: HTTP ${res.status}`);
+    return false;
+  }
+  return true;
 }
 
-export async function postGovernanceAuditComment(payload: AegisContractPayload): Promise<void> {
+export async function postGovernanceAuditComment(payload: AegisContractPayload): Promise<boolean> {
   const { approvalGate, incidentKey, overallRiskScore } = payload;
   const auditText =
     `[AegisGrid DORA Governance Gate] Decision: ${approvalGate.status} | ` +
@@ -31,9 +37,10 @@ export async function postGovernanceAuditComment(payload: AegisContractPayload):
     `Decided By: ${approvalGate.decidedBy || 'System'} | Rationale: ${approvalGate.rationale || 'N/A'}`;
 
   try {
-    await addJiraComment(incidentKey, auditText);
+    return await addJiraComment(incidentKey, auditText);
   } catch (err) {
     console.warn('Failed to post governance audit comment:', err);
+    return false;
   }
 }
 

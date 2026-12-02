@@ -54,6 +54,11 @@ export async function toggleChecklistItemInKvs(
     approvalGate: {
       ...current.approvalGate,
       isMaterialIncident: isMaterial,
+      status:
+        isMaterial !== current.approvalGate.isMaterialIncident &&
+        current.approvalGate.status !== 'PENDING_REVIEW'
+          ? 'PENDING_REVIEW'
+          : current.approvalGate.status,
     },
   });
 }
@@ -81,3 +86,4 @@ export async function resetIncidentInKvs(issueKey: string): Promise<AegisContrac
   await kvs.set(keyFor(normalized), fresh);
   return fresh;
 }
+
