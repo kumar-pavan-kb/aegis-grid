@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
   getBlastRadiusData,
   resetDemoState,
@@ -7,6 +7,7 @@ import {
 } from './api/forgeClient';
 import { ApprovalGatePanel } from './components/ApprovalGatePanel';
 import { BlastRadiusGraph } from './components/BlastRadiusGraph';
+import { DoraArt19Panel } from './components/DoraArt19Panel';
 import { DoraChecklist } from './components/DoraChecklist';
 import type { AegisContractPayload, ApprovalDecision } from './types/contract';
 
@@ -149,6 +150,8 @@ export function App() {
           onSubmitDecision={handleSubmitApproval}
         />
       </div>
+
+      <DoraArt19Panel data={data} />
     </main>
   );
 }
