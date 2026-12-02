@@ -82,6 +82,12 @@
       queue: aegis-enrichment-queue
       function: queue-consumer-fn
 
+  jira:workflowValidator:
+    - key: aegis-dora-workflow-validator
+      name: AegisGrid EU DORA Approval Gate Validator
+      description: Blocks closing a major incident until an Operational Risk Officer records an EU DORA Article 18 gate decision.
+      function: workflow-validator-fn
+
   function:
     - key: panel-resolver
       handler: index.panelHandler
@@ -93,7 +99,8 @@
       handler: index.gateTriggerHandler
     - key: queue-consumer-fn
       handler: index.queueConsumerHandler
-
+    - key: workflow-validator-fn  
+      handler: index.workflowValidatorHandler
 resources:
   - key: main
     path: static/blast-radius-ui/build

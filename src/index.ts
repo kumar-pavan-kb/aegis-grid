@@ -45,3 +45,23 @@ export const queueConsumerHandler = async (event: { body?: { issueKey?: string }
   await saveIncidentPayload(enriched);
   console.log(`[AegisGrid Queue Consumer] Refreshed blast radius in KVS for ${issueKey}`);
 };
+export const workflowValidatorHandler = async (event: {
+  issue?: { key?: string };
+}) => {
+  const issueKey = event?.issue?.key;
+  if (!issueKey) {
+    return { result: true };
+  }
+
+  const state = await getIncidentPayload(issueKey);
+  const { isMaterialIncident, status } = state.approvalGate;
+
+  if (isMaterialIncident && status === 'PENDING_REVIEW') {
+    return {
+      result: false,
+      errorMessage: `Blocked by AegisGrid EU DORA Gate: ${issueKey} is flagged as a material incident (Risk Score: ${state.overallRiskScore}/100) and requires an Operational Risk Officer decision with rationale before closing.`,
+    };
+  }
+
+  return { result: true };
+};
