@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import type { ApprovalDecision, ApprovalGateState } from '../types/contract';
 
 interface ApprovalGatePanelProps {
@@ -14,6 +14,11 @@ export const ApprovalGatePanel: React.FC<ApprovalGatePanelProps> = ({
 }) => {
   const [rationale, setRationale] = useState<string>(gate.rationale ?? '');
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRationale(gate.rationale ?? '');
+    setValidationError(null);
+  }, [gate.rationale, gate.status]);
 
   const handleDecision = async (decision: ApprovalDecision) => {
     const trimmed = rationale.trim();

@@ -1,4 +1,4 @@
-import { invoke } from '@forge/bridge';
+﻿import { invoke } from '@forge/bridge';
 import type { AegisContractPayload, ApprovalDecision } from '../types/contract';
 
 function unwrapContract(raw: unknown): AegisContractPayload | null {
@@ -44,14 +44,14 @@ async function loadLocalFallback(): Promise<AegisContractPayload> {
   throw new Error('Failed to load contract from @forge/bridge or local json-contract.json.');
 }
 
-export async function getBlastRadiusData(issueKey = 'AEGIS-1'): Promise<AegisContractPayload> {
+export async function getBlastRadiusData(issueKey: string): Promise<AegisContractPayload> {
   try {
     const raw = await invoke('getBlastRadiusData', { issueKey });
     const parsed = unwrapContract(raw);
     if (parsed) return parsed;
-    return await loadLocalFallback();
-  } catch {
-    return await loadLocalFallback();
+    throw new Error('Invalid payload returned from getBlastRadiusData.');
+  } catch (err) {
+    throw err instanceof Error ? err : new Error('Failed to load incident telemetry from Forge.');
   }
 }
 

@@ -1,4 +1,4 @@
-﻿modules:
+modules:
   jira:issuePanel:
     - key: aegis-grid-blast-radius-panel
       resource: main
@@ -11,7 +11,7 @@
   rovo:agent:
     - key: aegis-grid-resilience-agent
       name: AegisGrid Resilience Agent
-      description: Autonomous banking resilience agent that maps service blast radiuses via Teamwork Graph and evaluates EU DORA materiality thresholds.
+      description: Autonomous banking resilience agent that maps service blast radiuses from Jira Service Management context and evaluates EU DORA materiality thresholds.
       prompt: >
         You are AegisGrid, an enterprise banking resilience and DORA compliance commander.
         When asked about an incident (e.g., AEGIS-1), invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect affected services, RTO breaches, and DORA criteria.
@@ -134,3 +134,4 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/942c47e0-9910-4d00-903b-cb1121c23e07
+

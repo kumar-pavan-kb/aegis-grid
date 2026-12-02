@@ -32,9 +32,15 @@ export function DoraArt19Panel({ data }: DoraArt19PanelProps) {
   }, [isEscalated]);
 
   const { initialDeadlineIso, intermediateDeadlineIso, msRemaining, isUrgent } = useMemo(() => {
-    const baseTime = data.approvalGate.decidedAt
-      ? new Date(data.approvalGate.decidedAt).getTime()
-      : Date.now();
+    const baseTime = data.approvalGate.decidedAt ? new Date(data.approvalGate.decidedAt).getTime() : null;
+    if (!baseTime) {
+      return {
+        initialDeadlineIso: 'Pending Risk Officer classification',
+        intermediateDeadlineIso: 'Pending initial notification submission (72h SLA)',
+        msRemaining: FOUR_HOURS_MS,
+        isUrgent: false,
+      };
+    }
     const initialDeadline = baseTime + FOUR_HOURS_MS;
     const intermediateDeadline = baseTime + SEVENTY_TWO_HOURS_MS;
     const remaining = initialDeadline - now;
@@ -52,7 +58,7 @@ export function DoraArt19Panel({ data }: DoraArt19PanelProps) {
     const rootCause = data.nodes.find((n) => n.isRootCause);
 
     return [
-      `# EU DORA Article 19(4)(a) — Initial Major ICT-Related Incident Notification`,
+      `# DRAFT — EU DORA Article 19(4)(a) Initial Major ICT-Related Incident Notification`,
       ``,
       `- **Incident Reference:** ${data.incidentKey} — ${data.incidentTitle}`,
       `- **Classification Status:** ${data.approvalGate.status} (Material Incident: ${data.approvalGate.isMaterialIncident ? 'YES' : 'NO'})`,
@@ -259,3 +265,4 @@ export function DoraArt19Panel({ data }: DoraArt19PanelProps) {
     </section>
   );
 }
+
