@@ -150,6 +150,7 @@ AegisGrid Resilience has been independently cold-installed and verified on a cle
 | :---: | :---: |
 | ![Node Inspector & Art 18](docs/03-node-inspector-dora-art18.jpeg) | ![Approval Gate & Audit Log](docs/04-approval-sla-audit-trail.jpeg) |
 
+## Local Build & Deployment
 Linux / macOS (bash / zsh)
 
 ```
