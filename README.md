@@ -131,6 +131,25 @@ aegis-grid/
 3. **Expected Result:** The agent reads your active Jira issue context, invokes the live Forge Rovo actions, and returns the impacted Tier-0 services, DORA materiality evaluation, and structured Article 19 Markdown filing.
 Local Build & Deployment
 
+## Cold-Install & Multi-Tenant Verification
+
+AegisGrid Resilience has been independently cold-installed and verified on a clean external Atlassian site (`niranjankumarm201.atlassian.net`) via the public Forge installation link:
+
+- **External Site Installation:** Installed cleanly via Forge distribution link and confirmed active under Atlassian Administration (`Connected apps`).
+- **Live Context Enrichment & Blast-Radius Mapping:** Fresh incidents (`AEG-1`) dynamically bind Jira issue metadata (`JIRA_ENRICHED`), calculate real-time risk scores (`86/100`), and render interactive 7-service SVG dependency topologies with node-level RTO inspection.
+- **EU DORA Article 18 & 19 Governance:** Auto-evaluates regulatory materiality thresholds (`DORA-ART18-1A`, `DORA-ART18-1B`), enforces Operational Risk Officer rationale capture (`APPROVED_FOR_ESCALATION`), activates the live 4-hour Article 19 initial notification SLA countdown, and writes immutable audit records to Jira **Activity**.
+- **Workflow Validator & KVS State Isolation:** Integrates via Jira Workflow **Marketplace Rules → Validate details** (`AegisGrid EU DORA Approval Gate Validator`) while maintaining isolated per-issue storage (`AEG-2` initializes independently in `PENDING_REVIEW`).
+
+### Verification Evidence
+
+| Multi-Tenant Install | Live Context & Blast-Radius Topology |
+| :---: | :---: |
+| ![Connected Apps](docs/01-connected-apps.jpeg) | ![Live Context & Topology](docs/02-live-context-topology.jpeg) |
+
+| Node Inspection & DORA Art. 18 Scoring | Approval Gate, 4h SLA & Audit Trail |
+| :---: | :---: |
+| ![Node Inspector & Art 18](docs/03-node-inspector-dora-art18.jpeg) | ![Approval Gate & Audit Log](docs/04-approval-sla-audit-trail.jpeg) |
+
 Linux / macOS (bash / zsh)
 
 ```
