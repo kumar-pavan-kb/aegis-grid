@@ -144,7 +144,7 @@ AegisGrid Resilience has been independently cold-installed and verified on a cle
 
 | Multi-Tenant Install | Live Context & Blast-Radius Topology |
 | :---: | :---: |
-| ![Connected Apps](docs/01-connected-apps.jpeg) | ![Live Context & Topology](docs/02-live-context-topology.jpeg) |
+| ![Connected Apps](docs/01-connected-apps.jpeg) | ![Live Context & Topology](docs/02-live-context-topology.jpeg?raw=true) |
 
 | Node Inspection & DORA Art. 18 Scoring | Approval Gate, 4h SLA & Audit Trail |
 | :---: | :---: |
