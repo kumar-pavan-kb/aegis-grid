@@ -7,13 +7,14 @@ import {
 } from '../types/contract';
 import {
   getIncidentPayload,
+  loadReferenceScenarioInKvs,
   recordApprovalDecisionInKvs,
   resetIncidentInKvs,
   saveIncidentPayload,
   toggleChecklistItemInKvs,
 } from '../storage/kvs-store';
 import { enrichWithJiraIssueData } from '../graph/rest-fallback';
-import { postGovernanceAuditComment } from '../gates/jira-gate';
+import { postGovernanceAuditComment, resolveActorDisplayName } from '../gates/jira-gate';
 
 const ALLOWED_DECISIONS = ['APPROVED_FOR_ESCALATION', 'CLEARED_NON_MATERIAL'] as const;
 
@@ -58,7 +59,7 @@ resolver.define(
       throw new Error('Enter a substantive risk rationale (at least 10 characters).');
     }
 
-    const decidedBy = (context.accountId as string) || 'Operational Risk Officer';
+    const decidedBy = await resolveActorDisplayName(context.accountId as string, false);
     const updated = await recordApprovalDecisionInKvs(
       { issueKey, decision: input.decision, rationale },
       decidedBy
@@ -71,9 +72,16 @@ resolver.define(
 resolver.define('resetDemoState', async ({ payload, context }): Promise<AegisContractPayload> => {
   const input = payload as ResetDemoInput;
   const issueKey = requireIssueKey((context.extension?.issue?.key as string) || input?.issueKey);
-  const fresh = await resetIncidentInKvs(issueKey);
-  const enriched = await enrichWithJiraIssueData(fresh);
-  return saveIncidentPayload(enriched);
+  return resetIncidentInKvs(issueKey);
 });
+
+resolver.define(
+  'loadReferenceScenario',
+  async ({ payload, context }): Promise<AegisContractPayload> => {
+    const input = payload as ResetDemoInput;
+    const issueKey = requireIssueKey((context.extension?.issue?.key as string) || input?.issueKey);
+    return loadReferenceScenarioInKvs(issueKey);
+  }
+);
 
 export const panelHandler = resolver.getDefinitions();

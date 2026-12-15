@@ -1,6 +1,45 @@
 ﻿import api, { route } from '@forge/api';
 import { AegisContractPayload } from '../types/contract';
 
+export async function resolveActorDisplayName(
+  accountId?: string,
+  viaRovo = false
+): Promise<string> {
+  const suffix = viaRovo ? ' (via Rovo)' : '';
+
+  if (accountId && accountId.trim().length > 0) {
+    try {
+      const res = await api
+        .asApp()
+        .requestJira(route`/rest/api/3/user?accountId=${accountId.trim()}`);
+      if (res.ok) {
+        const user = await res.json();
+        const name = (user?.displayName || user?.publicName)?.trim();
+        if (name) {
+          return `${name}${suffix}`;
+        }
+      }
+    } catch (err) {
+      console.warn('User displayName lookup failed:', err);
+    }
+  }
+
+  try {
+    const myselfRes = await api.asUser().requestJira(route`/rest/api/3/myself`);
+    if (myselfRes.ok) {
+      const me = await myselfRes.json();
+      const myName = (me?.displayName || me?.publicName)?.trim();
+      if (myName) {
+        return `${myName}${suffix}`;
+      }
+    }
+  } catch {
+    // Fallback when running in app-only trigger context
+  }
+
+  return `Operational Risk Officer${suffix}`;
+}
+
 async function addJiraComment(issueKey: string, text: string): Promise<boolean> {
   const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: 'POST',

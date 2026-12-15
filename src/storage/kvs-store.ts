@@ -9,10 +9,14 @@ import { enrichWithJiraIssueData } from '../graph/rest-fallback';
 
 const keyFor = (issueKey: string) => `aegis:incident:${issueKey.toUpperCase()}`;
 
-export function buildSeedPayload(issueKey: string): AegisContractPayload {
+export function buildSeedPayload(
+  issueKey: string,
+  scenarioMode: 'DYNAMIC' | 'SEPA_REFERENCE' = 'DYNAMIC'
+): AegisContractPayload {
   return {
     ...(JSON.parse(JSON.stringify(seedContract)) as AegisContractPayload),
     incidentKey: issueKey.toUpperCase(),
+    scenarioMode,
     lastUpdated: new Date().toISOString(),
   };
 }
@@ -23,12 +27,14 @@ export async function getIncidentPayload(issueKey: string): Promise<AegisContrac
   if (existing) {
     return existing;
   }
-  const initial = await enrichWithJiraIssueData(buildSeedPayload(normalized));
+  const initial = await enrichWithJiraIssueData(buildSeedPayload(normalized, 'DYNAMIC'));
   await kvs.set(keyFor(normalized), initial);
   return initial;
 }
 
-export async function saveIncidentPayload(payload: AegisContractPayload): Promise<AegisContractPayload> {
+export async function saveIncidentPayload(
+  payload: AegisContractPayload
+): Promise<AegisContractPayload> {
   const updated: AegisContractPayload = {
     ...payload,
     lastUpdated: new Date().toISOString(),
@@ -82,8 +88,18 @@ export async function recordApprovalDecisionInKvs(
 
 export async function resetIncidentInKvs(issueKey: string): Promise<AegisContractPayload> {
   const normalized = issueKey.toUpperCase();
-  const fresh = await enrichWithJiraIssueData(buildSeedPayload(normalized));
+  const fresh = await enrichWithJiraIssueData(buildSeedPayload(normalized, 'DYNAMIC'));
   await kvs.set(keyFor(normalized), fresh);
   return fresh;
 }
 
+export async function loadReferenceScenarioInKvs(
+  issueKey: string
+): Promise<AegisContractPayload> {
+  const normalized = issueKey.toUpperCase();
+  const reference = await enrichWithJiraIssueData(
+    buildSeedPayload(normalized, 'SEPA_REFERENCE')
+  );
+  await kvs.set(keyFor(normalized), reference);
+  return reference;
+}

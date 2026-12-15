@@ -1,6 +1,10 @@
-﻿import { getIncidentPayload, recordApprovalDecisionInKvs } from '../storage/kvs-store';
+﻿import {
+  getIncidentPayload,
+  recordApprovalDecisionInKvs,
+  saveIncidentPayload,
+} from '../storage/kvs-store';
 import { enrichWithJiraIssueData } from '../graph/rest-fallback';
-import { postGovernanceAuditComment } from '../gates/jira-gate';
+import { postGovernanceAuditComment, resolveActorDisplayName } from '../gates/jira-gate';
 
 const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
 const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
@@ -9,7 +13,7 @@ const ALLOWED_DECISIONS = ['APPROVED_FOR_ESCALATION', 'CLEARED_NON_MATERIAL'] as
 function requireIssueKey(value?: string): string {
   const issueKey = value?.trim().toUpperCase();
   if (!issueKey || !/^[A-Z][A-Z0-9_]*-\d+$/.test(issueKey)) {
-    throw new Error('A valid Jira issue key (e.g., AEGIS-1) is required.');
+    throw new Error('A valid Jira issue key (e.g., DIR-1) is required.');
   }
   return issueKey;
 }
@@ -17,9 +21,9 @@ function requireIssueKey(value?: string): string {
 export async function handleRovoAction(payload: { issueKey?: string }) {
   const issueKey = requireIssueKey(payload?.issueKey);
   const stored = await getIncidentPayload(issueKey);
-  const enriched = await enrichWithJiraIssueData(stored);
+  const enriched = await saveIncidentPayload(await enrichWithJiraIssueData(stored));
 
-  const criticalOrHighNodes = enriched.nodes.filter(
+  const impactedNodes = enriched.nodes.filter(
     (n) => n.severity === 'CRITICAL' || n.severity === 'HIGH'
   );
   const breachedCriteria = enriched.materialityCriteria.filter((c) => c.checked);
@@ -28,9 +32,11 @@ export async function handleRovoAction(payload: { issueKey?: string }) {
     incidentKey: enriched.incidentKey,
     incidentTitle: enriched.incidentTitle,
     dataSource: enriched.dataSource,
+    scenarioMode: enriched.scenarioMode || 'DYNAMIC',
     overallRiskScore: enriched.overallRiskScore,
-    impactedServicesCount: criticalOrHighNodes.length,
-    impactedServices: criticalOrHighNodes.map((n) => ({
+    totalMonitoredServices: enriched.nodes.length,
+    impactedServicesCount: impactedNodes.length,
+    impactedServices: impactedNodes.map((n) => ({
       id: n.id,
       label: n.label,
       category: n.category,
@@ -68,12 +74,12 @@ export async function handleRovoWriteAction(
 
   const rationale = payload?.rationale?.trim();
   if (!rationale || rationale.length < 10) {
-    throw new Error('A substantive Operational Risk Officer rationale (at least 10 characters) is required.');
+    throw new Error(
+      'A substantive Operational Risk Officer rationale (at least 10 characters) is required.'
+    );
   }
 
-  const actor = context?.accountId
-    ? `Atlassian Account ${context.accountId} (via Rovo)`
-    : 'Operational Risk Officer (via Rovo)';
+  const actor = await resolveActorDisplayName(context?.accountId, true);
 
   const updated = await recordApprovalDecisionInKvs(
     {
@@ -95,7 +101,7 @@ export async function handleRovoWriteAction(
 export async function handleGenerateArt19Report(payload: { issueKey?: string }) {
   const issueKey = requireIssueKey(payload?.issueKey);
   const stored = await getIncidentPayload(issueKey);
-  const enriched = await enrichWithJiraIssueData(stored);
+  const enriched = await saveIncidentPayload(await enrichWithJiraIssueData(stored));
 
   const classifiedAt = enriched.approvalGate.decidedAt || null;
   const initialDeadlineIso = classifiedAt
@@ -105,6 +111,13 @@ export async function handleGenerateArt19Report(payload: { issueKey?: string }) 
     ? new Date(new Date(classifiedAt).getTime() + SEVENTY_TWO_HOURS_MS).toISOString()
     : 'Pending initial notification submission (72h SLA)';
 
+  const docStatus =
+    enriched.approvalGate.status === 'APPROVED_FOR_ESCALATION'
+      ? 'APPROVED'
+      : enriched.approvalGate.status === 'CLEARED_NON_MATERIAL'
+        ? 'CLEARED'
+        : 'DRAFT';
+
   const impactedNodes = enriched.nodes.filter(
     (n) => n.severity === 'CRITICAL' || n.severity === 'HIGH'
   );
@@ -112,7 +125,7 @@ export async function handleGenerateArt19Report(payload: { issueKey?: string }) 
   const rootCause = enriched.nodes.find((n) => n.isRootCause);
 
   const markdownReport = [
-    `# DRAFT — EU DORA Article 19(4)(a) Initial Major ICT-Related Incident Notification`,
+    `# ${docStatus} — EU DORA Article 19(4)(a) Initial Major ICT-Related Incident Notification`,
     `- **Incident Reference:** ${enriched.incidentKey} — ${enriched.incidentTitle}`,
     `- **Classification Status:** ${enriched.approvalGate.status} (Material Incident: ${enriched.approvalGate.isMaterialIncident ? 'YES' : 'NO'})`,
     `- **Composite Operational Risk Score:** ${enriched.overallRiskScore}/100`,
@@ -123,19 +136,26 @@ export async function handleGenerateArt19Report(payload: { issueKey?: string }) 
     ``,
     `## Affected Critical Functions`,
     `- **Root Cause:** ${rootCause ? `${rootCause.label} (${rootCause.ownerTeam})` : 'Under investigation'}`,
-    ...impactedNodes.map(
-      (n) => `- **${n.label}** [${n.category} | ${n.severity}] — Owner: ${n.ownerTeam} | RTO: ${n.rtoMinutes}m`
-    ),
+    ...(impactedNodes.length > 0
+      ? impactedNodes.map(
+          (n) =>
+            `- **${n.label}** [${n.category} | ${n.severity}] — Owner: ${n.ownerTeam} | RTO: ${n.rtoMinutes}m`
+        )
+      : ['- No Critical or High severity banking services impacted.']),
     ``,
     `## Article 18 Materiality Criteria Met (${metCriteria.length}/${enriched.materialityCriteria.length})`,
-    ...metCriteria.map((c) => `- **[${c.code}] ${c.title}** (${c.thresholdValue}): ${c.description}`),
+    ...(metCriteria.length > 0
+      ? metCriteria.map(
+          (c) => `- **[${c.code}] ${c.title}** (${c.thresholdValue}): ${c.description}`
+        )
+      : ['- No DORA Article 18 materiality thresholds breached.']),
     ``,
     `## Risk Officer Governance Rationale`,
     `> ${enriched.approvalGate.rationale || 'No rationale recorded yet.'}`,
   ].join('\n');
 
   return {
-    status: 'DRAFT',
+    status: docStatus,
     standard: 'Regulation (EU) 2022/2554 (DORA) Article 19',
     incidentKey: enriched.incidentKey,
     gateStatus: enriched.approvalGate.status,

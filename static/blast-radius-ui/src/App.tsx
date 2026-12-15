@@ -1,5 +1,5 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
-import { view } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
 import {
   getBlastRadiusData,
   resetDemoState,
@@ -36,6 +36,7 @@ export function App() {
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [isSubmittingGate, setIsSubmittingGate] = useState<boolean>(false);
   const [isResetting, setIsResetting] = useState<boolean>(false);
+  const [isLoadingScenario, setIsLoadingScenario] = useState<boolean>(false);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -106,6 +107,23 @@ export function App() {
     }
   };
 
+    const handleLoadReferenceScenario = async () => {
+    const targetKey = data?.incidentKey || activeIssueKey;
+    setIsLoadingScenario(true);
+    setError(null);
+    try {
+      const scenarioPayload = (await invoke('loadReferenceScenario', {
+        issueKey: targetKey,
+      })) as AegisContractPayload;
+      setData(scenarioPayload);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load SEPA reference scenario.');
+    } finally {
+      setIsLoadingScenario(false);
+    }
+  };
+
+
   if (loading) {
     return <main className="app-shell">Loading Blast-Radius &amp; DORA telemetry...</main>;
   }
@@ -150,7 +168,16 @@ export function App() {
           <button
             type="button"
             className="btn-reset"
-            disabled={isResetting}
+            disabled={isLoadingScenario || isResetting}
+            onClick={() => void handleLoadReferenceScenario()}
+          >
+            {isLoadingScenario ? 'Loading...' : 'Load SEPA Reference Scenario'}
+          </button>
+
+          <button
+            type="button"
+            className="btn-reset"
+            disabled={isResetting || isLoadingScenario}
             onClick={() => void handleResetDemo()}
           >
             {isResetting ? 'Resetting...' : 'Reset Demo'}
@@ -182,4 +209,3 @@ export function App() {
 }
 
 export default App;
-

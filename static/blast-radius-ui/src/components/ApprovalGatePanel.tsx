@@ -22,8 +22,8 @@ export const ApprovalGatePanel: React.FC<ApprovalGatePanelProps> = ({
 
   const handleDecision = async (decision: ApprovalDecision) => {
     const trimmed = rationale.trim();
-    if (!trimmed) {
-      setValidationError('Enter an operational risk rationale before submitting a decision.');
+    if (trimmed.length < 10) {
+      setValidationError('Enter a substantive risk rationale (at least 10 characters) before submitting.');
       return;
     }
     setValidationError(null);

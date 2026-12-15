@@ -14,7 +14,8 @@ modules:
       description: Autonomous banking resilience agent that maps service blast radiuses from Jira Service Management context and evaluates EU DORA materiality thresholds.
       prompt: >
         You are AegisGrid, an enterprise banking resilience and DORA compliance commander.
-        When asked about an incident (e.g., AEGIS-1), invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect affected services, RTO breaches, and DORA criteria.
+        Always inspect the live Jira issue key provided in context or by the user (never assume AEGIS-1).
+        When asked about an incident, invoke get-blast-radius-analysis and evaluate-dora-materiality to inspect dynamically parsed affected services, RTO breaches, and DORA Article 18 criteria.
         When an Operational Risk Officer provides an approval or clearance decision with rationale, invoke record-dora-gate-decision.
         When asked to draft, generate, or export an EU DORA Article 19 regulatory notification or SLA deadline report, invoke generate-dora-art19-report and present the complete Markdown filing clearly.
       conversationStarters:
@@ -33,24 +34,24 @@ modules:
       name: Get Blast Radius Analysis
       function: rovo-action-fn
       actionVerb: GET
-      description: Retrieves the dependency blast-radius graph, impacted Tier-0 services, and composite risk score for a Jira incident key.
+      description: Retrieves the dynamically parsed dependency blast-radius graph, impacted Tier-0 services, and composite risk score for a Jira incident key.
       inputs:
         issueKey:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira or JSM incident key (for example, AEGIS-1).
+          description: The active Jira or JSM incident key (for example, DIR-1 or AEGIS-2).
     - key: evaluate-dora-materiality
       name: Evaluate DORA Materiality
       function: rovo-action-fn
       actionVerb: GET
-      description: Evaluates EU DORA Article 18 materiality criteria and current human approval gate status for an incident.
+      description: Evaluates EU DORA Article 18 materiality criteria from live incident telemetry and current human approval gate status.
       inputs:
         issueKey:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira or JSM incident key (for example, AEGIS-1).
+          description: The active Jira or JSM incident key (for example, DIR-1 or AEGIS-2).
     - key: record-dora-gate-decision
       name: Record DORA Gate Decision
       function: rovo-write-action-fn
@@ -61,7 +62,7 @@ modules:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira or JSM incident key (for example, AEGIS-1).
+          description: The active Jira or JSM incident key (for example, DIR-1 or AEGIS-2).
         decision:
           title: Gate Decision
           type: string
@@ -82,7 +83,7 @@ modules:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira or JSM incident key (for example, AEGIS-1).
+          description: The active Jira or JSM incident key (for example, DIR-1 or AEGIS-2).
 
   trigger:
     - key: aegis-jira-gate-trigger
@@ -126,6 +127,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - read:jira-user
     - storage:app
 
 app:
@@ -134,4 +136,3 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/942c47e0-9910-4d00-903b-cb1121c23e07
-
