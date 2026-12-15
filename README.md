@@ -64,7 +64,7 @@ flowchart TB
     class KVS kvs
     class Rovo rovo
     class Validator,Gate gate
-    ```
+```
 
 ### 1. Interactive Blast-Radius Dependency Topology (`static/blast-radius-ui`)
 - **Layered Cascade Graph (`Topology Map`):** Renders directed dependency paths (`HOSTS`, `PROVIDED_BY`, `SETTLES_VIA`, `DEPENDS_ON`) across infrastructure, microservices, payment rails, vendors, and regulatory processes, highlighting impacted cascade paths (`isImpactedPath`) and severity/RTO (`CRITICAL`, `HIGH`, `MEDIUM`).
