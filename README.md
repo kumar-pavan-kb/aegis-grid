@@ -74,7 +74,7 @@ flowchart TB
 - Updates the live materiality counter (`X / 4 Met`) and incident assessment state immediately.
 
 ### 3. Operational Risk Officer Approval Gate & Hard Jira Workflow Validator
-- **Rationale-Gated Approval & Real-Name Attribution (`ApprovalGatePanel.tsx`):** Requires a substantive Risk Officer Rationale (minimum 10 characters, enforced client- and server-side) before submitting an escalation (`APPROVED_FOR_ESCALATION`) or non-material (`CLEARED_NON_MATERIAL`) decision. Resolves the approving officer's real Jira display name via `read:jira-user` (eliminating opaque Atlassian account IDs), persists actor, UTC timestamp, and rationale in Forge KVS, and writes an timestamped governance audit comment to Jira Activity.
+- **Rationale-Gated Approval & Real-Name Attribution (`ApprovalGatePanel.tsx`):** Requires a substantive Risk Officer Rationale (minimum 10 characters, enforced client- and server-side) before submitting an escalation (`APPROVED_FOR_ESCALATION`) or non-material (`CLEARED_NON_MATERIAL`) decision. Resolves the approving officer's real Jira display name via `read:jira-user` (eliminating opaque Atlassian account IDs), persists actor, UTC timestamp, and rationale in Forge KVS, and writes a timestamped governance audit comment to Jira Activity.
 - **Native Jira Workflow Validator (`jira:workflowValidator`):** Physically blocks transitioning a material incident to `Completed` / `Resolved` / `Done` while `approvalGate.status === 'PENDING_REVIEW'`, ensuring no major incident can be closed without documented Risk Officer sign-off.
 - **1-Click Reference Scenario & Deterministic Reset:** Includes **Load SEPA Reference Scenario** for instant Tier-0 cascade testing on any blank ticket, alongside **Reset Demo** to revert the active issue's Forge KVS state back to live parsed telemetry (`PENDING_REVIEW`, with Article 19 exports watermarked as `DRAFT`).
 
@@ -146,7 +146,7 @@ aegis-grid/
 2. Scroll down to the **Operational Risk Officer Approval Gate** inside the AegisGrid panel.
 3. Enter a rationale (at least 10 characters), e.g., *"Confirmed 150-minute SEPA Instant Clearing breach affecting 32,000 customers due to AWS eu-central-1 Core Banking Ledger failure; escalating under DORA Article 19."*
 4. Click **Approve for Escalation**.
-   - **Expected Result:** The gate updates to **`APPROVED_FOR_ESCALATION`** with your resolved **Jira display name** (`Decided By` via `read:jira-user`), posts an timestamped governance audit comment to the issue's **Activity / Comments** tab, and starts the live **4-hour Article 19(4)(a) SLA countdown** with **Export `.MD`** and **Export `.JSON`** enabled.
+   - **Expected Result:** The gate updates to **`APPROVED_FOR_ESCALATION`** with your resolved **Jira display name** (`Decided By` via `read:jira-user`), posts a timestamped governance audit comment to the issue's **Activity / Comments** tab, and starts the live **4-hour Article 19(4)(a) SLA countdown** with **Export `.MD`** and **Export `.JSON`** enabled.
 5. Transition the issue to **Done / Resolved / Completed** again.
    - **Expected Result:** The transition now succeeds.
 6. *(Optional)* Click **Reset Demo** in the top-right of the AegisGrid panel to revert the issue back to live parsed telemetry (`PENDING_REVIEW`) for re-testing.
@@ -179,6 +179,7 @@ AegisGrid Resilience has been independently cold-installed and verified end-to-e
 | :---: | :---: |
 | ![AEGIS-2 38/100 Dynamic Contrast and Rovo Materiality Table](docs/images/05-rovo-agent-parity.png) | ![Rovo Resilience Agent Drafting EU DORA Article 19 Notification](docs/images/06-rovo-art19-draft.png) |
 
+> *Note: External developers deploying to their own Atlassian account must run `forge register` first, as `manifest.yml` references the hackathon App ID.*
 
 ## Local Build & Deployment
 Linux / macOS (bash / zsh)
