@@ -5,13 +5,13 @@
 
 ![AegisGrid Resilience — EU DORA Compliance Gate for Jira](docs/aegisgrid-cover.png)
 
-Built on **Atlassian Forge** (`Runs on Atlassian` eligible, zero external egress) with **Rovo AI**, **Jira Workflow Validators**, and **Forge KVS** state persistence for **Codegeist 2026** (*Apps for Specialized Industries* & *Best Agents: Rovo / Assignable*).
+Built on Atlassian Forge (Runs on Atlassian eligible, zero app-managed external egress) with Rovo AI, Jira Workflow Validators, and Forge KVS state persistence for Codegeist 2026 (`Apps for Specialized Industries` & `Best Agents - Rovo/Assignable agents`).
 
 ---
 
 ## Why This Matters Under EU DORA
 
-Under the **EU Digital Operational Resilience Act (DORA)**—specifically **Article 18 (Classification of ICT-related incidents)** and **Article 19 (Reporting of major ICT-related incidents to competent authorities)**—financial entities must classify major operational or security incidents against strict quantitative and qualitative materiality thresholds, enforce auditable risk sign-off, and submit an initial regulatory notification within **4 hours** of classification (followed by an intermediate report within **72 hours**).
+Under the EU Digital Operational Resilience Act (DORA)—specifically Article 18 (Classification of ICT-related incidents, detailed in RTS (EU) 2024/1772) and Article 19 (Reporting of major ICT-related incidents, with deadlines set in RTS (EU) 2025/301, Article 5)—financial entities must classify major operational or security incidents against quantitative and qualitative materiality thresholds, enforce auditable risk sign-off, submit an initial notification within **4 hours of classification as major (and no later than 24 hours from awareness)**, followed by an intermediate report within **72 hours of the initial notification** and a final report within **1 month** of the intermediate (or latest updated intermediate) report.
 
 During high-severity infrastructure disruptions (such as a regional cloud outage affecting payment clearing and core ledgers), incident responders face three operational bottlenecks inside Jira Service Management (JSM):
 1. **Fragmented Blast-Radius Visibility:** Engineers see a ticket or SLA countdown, but struggle to immediately trace how an infrastructure fault cascades into payment rails (e.g., SEPA Instant Clearing, SWIFT), cryptographic key services (HSM), real-time fraud controls, and regulatory filing workflows—alongside each component's Recovery Time Objective (RTO) and owning team.
@@ -74,7 +74,7 @@ flowchart TB
 - Updates the live materiality counter (`X / 4 Met`) and incident assessment state immediately.
 
 ### 3. Operational Risk Officer Approval Gate & Hard Jira Workflow Validator
-- **Rationale-Gated Approval & Real-Name Attribution (`ApprovalGatePanel.tsx`):** Requires a substantive Risk Officer Rationale (minimum 10 characters, enforced client- and server-side) before submitting an escalation (`APPROVED_FOR_ESCALATION`) or non-material (`CLEARED_NON_MATERIAL`) decision. Resolves the approving officer's real Jira display name via `read:jira-user` (eliminating opaque Atlassian account IDs), persists actor, UTC timestamp, and rationale in Forge KVS, and writes an immutable governance audit comment to Jira Activity.
+- **Rationale-Gated Approval & Real-Name Attribution (`ApprovalGatePanel.tsx`):** Requires a substantive Risk Officer Rationale (minimum 10 characters, enforced client- and server-side) before submitting an escalation (`APPROVED_FOR_ESCALATION`) or non-material (`CLEARED_NON_MATERIAL`) decision. Resolves the approving officer's real Jira display name via `read:jira-user` (eliminating opaque Atlassian account IDs), persists actor, UTC timestamp, and rationale in Forge KVS, and writes an timestamped governance audit comment to Jira Activity.
 - **Native Jira Workflow Validator (`jira:workflowValidator`):** Physically blocks transitioning a material incident to `Completed` / `Resolved` / `Done` while `approvalGate.status === 'PENDING_REVIEW'`, ensuring no major incident can be closed without documented Risk Officer sign-off.
 - **1-Click Reference Scenario & Deterministic Reset:** Includes **Load SEPA Reference Scenario** for instant Tier-0 cascade testing on any blank ticket, alongside **Reset Demo** to revert the active issue's Forge KVS state back to live parsed telemetry (`PENDING_REVIEW`, with Article 19 exports watermarked as `DRAFT`).
 
@@ -84,7 +84,7 @@ flowchart TB
 - **1-Click Regulatory Filing Export:** Generates a complete, regulator-ready Article 19 initial notification from live blast-radius nodes, RTOs, met Article 18 criteria, risk score, and Risk Officer rationale—with 1-click **Copy Art. 19 Filing**, **Export .MD**, **Export .JSON**, and **Preview Draft**.
 
 ### 5. Rovo Resilience Agent & Forge Backend (`src/`, `manifest.yml`)
-- **Forge-Native Execution:** Runs on Atlassian Forge (`nodejs24.x`) with `@forge/kvs`, `@forge/events` async enrichment queues, `avi:jira:updated:issue` triggers, and `jira:workflowValidator`—keeping all incident state inside Atlassian's platform with zero external data egress.
+- **Forge-Native Execution:** Runs on Atlassian Forge (`nodejs24.x`) with `@forge/kvs`, `@forge/events` async enrichment queues, `avi:jira:updated:issue` triggers, and `jira:workflowValidator`—keeping all incident state inside Atlassian's platform with zero app-managed external data egress (no external LLM API calls from the app).
 - **Rovo Agent (`AegisGrid Resilience Agent`):** Equipped with four live actions (`get-blast-radius-analysis`, `evaluate-dora-materiality`, `record-dora-gate-decision`, and `generate-dora-art19-report`) so responders and Risk Officers can analyze cascades, record decisions, and draft EU DORA Article 19 filings directly inside **Ask Rovo**.
 
 ---
@@ -94,7 +94,7 @@ flowchart TB
 Rather than hardcoding static mock states, AegisGrid dynamically parses each Jira issue's live summary, description, and linked issues (`JIRA_ENRICHED`) to extract outage duration (minutes), affected client counts, and impacted Tier-0 banking services—maintaining isolated governance state per ticket in Forge KVS (`aegis:incident:<ISSUE_KEY>`):
 
 * **Routine / Low-Telemetry Incident (Dynamic Example):** A ticket lacking quantitative downtime or client thresholds (e.g., `AEGIS-2: SWIFT Settlement Gateway Latency`) dynamically evaluates as **Non-Material** (`38/100`, `0 / 4 Met`), leaving standard Jira workflows unblocked.
-* **Major Banking Outage (Dynamic Example):** A ticket describing *"SEPA Instant Clearing throughput degraded for 150 minutes affecting 32,000 customers due to AWS eu-central-1 Core Banking Ledger failure"* (`DIR-2` / `AEGIS-3`) dynamically extracts `150 mins` (`DORA-ART18-1A`), `32,000 clients` (`DORA-ART18-1B`), and `Tier-0 Core Function` (`DORA-ART18-1C`), scoring **`95/100` (`3 / 4 Met`, Material)** and arming the workflow validator gate automatically.
+- **Major Banking Outage (Dynamic Example):** A ticket describing `"SEPA Instant Clearing throughput degraded for 150 minutes affecting 32,000 customers due to AWS eu-central-1 Core Banking Ledger failure"` (`DIR-2` / `AEGIS-3`) dynamically extracts `150 mins` (`DORA-ART18-1A`, exceeding the 2-hour RTS 2024/1772 Art. 9(3) downtime threshold for critical functions), `32,000 clients` (`DORA-ART18-1B`, assuming >10% of clients using the affected SEPA service under Art. 9(1)), and Tier-0 Core Function (`DORA-ART18-1C`), scoring `95/100` (`3 / 4 Met`, Material) and arming the workflow validator gate automatically.
 * **1-Click Judge Shortcut (`Load SEPA Reference Scenario`):** Backed by `docs/json-contract.json`, any blank test ticket can load a deterministic **86/100** 7-node SEPA banking cascade in one click (`142 mins` downtime, `48,500 clients`, `AWS eu-central-1 Region` → `Core Banking Ledger` & `Thales Cloud HSM Keys` → `SEPA Instant Clearing Gateway`, `Cross-Border SWIFT Adapter` & `Real-Time Fraud Scoring` → `DORA Major Incident Filing`) to evaluate every workflow gate, SLA timer, and Rovo action immediately.
 
 
@@ -146,7 +146,7 @@ aegis-grid/
 2. Scroll down to the **Operational Risk Officer Approval Gate** inside the AegisGrid panel.
 3. Enter a rationale (at least 10 characters), e.g., *"Confirmed 150-minute SEPA Instant Clearing breach affecting 32,000 customers due to AWS eu-central-1 Core Banking Ledger failure; escalating under DORA Article 19."*
 4. Click **Approve for Escalation**.
-   - **Expected Result:** The gate updates to **`APPROVED_FOR_ESCALATION`** with your resolved **Jira display name** (`Decided By` via `read:jira-user`), posts an immutable governance audit comment to the issue's **Activity / Comments** tab, and starts the live **4-hour Article 19(4)(a) SLA countdown** with **Export `.MD`** and **Export `.JSON`** enabled.
+   - **Expected Result:** The gate updates to **`APPROVED_FOR_ESCALATION`** with your resolved **Jira display name** (`Decided By` via `read:jira-user`), posts an timestamped governance audit comment to the issue's **Activity / Comments** tab, and starts the live **4-hour Article 19(4)(a) SLA countdown** with **Export `.MD`** and **Export `.JSON`** enabled.
 5. Transition the issue to **Done / Resolved / Completed** again.
    - **Expected Result:** The transition now succeeds.
 6. *(Optional)* Click **Reset Demo** in the top-right of the AegisGrid panel to revert the issue back to live parsed telemetry (`PENDING_REVIEW`) for re-testing.
@@ -159,9 +159,9 @@ aegis-grid/
 ## Cold-Install & Multi-Tenant Verification
 
 AegisGrid Resilience has been independently cold-installed and verified end-to-end across clean external Atlassian Jira Service Management sites via the public Forge distribution link:
-
+> *Note: Tests were run across separate clean cold-install Jira sites, so reused issue keys like `AEGIS-2` reflect distinct test tickets (a `38/100` non-material contrast on one site and a blocked material incident on another).*
 - **Dynamic Telemetry & Blast-Radius Mapping (`DIR-2`):** Live issue descriptions (`150 mins`, `32,000 customers`, `Core Banking Ledger`) dynamically calculate real-time risk scores (`95/100`, `JIRA_ENRICHED`) and render interactive 7-service SVG dependency topologies with node-level RTO inspection.
-- **EU DORA Article 18 & 19 Governance + Real-Name Audit Trail (`DIR-2`):** Auto-evaluates regulatory materiality thresholds (`3 / 4 Met`), resolves human-readable Risk Officer names via `read:jira-user` (`Decided By: G sudha`), activates the live 4-hour Article 19 initial notification SLA countdown, and writes immutable audit records to Jira **Activity**.
+- **EU DORA Article 18 & 19 Governance + Real-Name Audit Trail (`DIR-2`):** Auto-evaluates regulatory materiality thresholds (`3 / 4 Met`), resolves human-readable Risk Officer names via `read:jira-user` (`Decided By: G sudha`), activates the live 4-hour Article 19 initial notification SLA countdown, and writes timestamped audit records to Jira **Activity**.
 - **Physical Workflow Enforcement (`AEGIS-2`):** Integrates via Jira Workflow **Rules → Validate details** (`AegisGrid EU DORA Approval Gate Validator`), physically blocking closure of unapproved material incidents (`PENDING_REVIEW`) while preserving isolated per-issue KVS storage.
 - **Autonomous Rovo Action Parity (`AEGIS-3`):** Executes live Forge Rovo actions directly against the active Jira incident to evaluate blast-radius RTOs and generate complete EU DORA Article 19(4)(a) initial notification drafts.
 
@@ -212,7 +212,7 @@ forge deploy -e production
 ## Hackathon Submission Details
 - **Event:** Atlassian Codegeist 2026
 - **Primary Category:** Apps for Specialized Industries (Financial Services / EU DORA Compliance)
-- **Bonus Track:** Best Agents — Rovo / Assignable Agents
+- **Bonus Track:** Best Agents - Rovo/Assignable agents
 - **Forge App ID:** `ari:cloud:ecosystem::app/942c47e0-9910-4d00-903b-cb1121c23e07`
 - **Forge Installation Link:** [Install AegisGrid Resilience](https://developer.atlassian.com/console/install/942c47e0-9910-4d00-903b-cb1121c23e07?signature=AYABeI77P5JLxKT63bd6PGFIlEsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB9qSMNLEMwl6otxjHeKUZZAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDA%2FBnR4RKsaaDO6UKwIBEIA7w8uibs2lyQQUb1REfULmYIoiA6pkJ3G%2BYC6Rk%2F5J1g9%2BXU2ES0%2Bv0zExYU9YWoB%2FODTglC34QNo7Gm8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFx%2BHaI1dytw%2BkJ%2FomY0hWcAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMsTb8LvKkzrTcm5DgAgEQgDv1%2BxObOfIkpMJ4MHcZzMlP26n4nwYbupRw6%2FPpVmwf3Vw6wxCCwQI5FzV1WB72KWhZotYAOs9fFyA8swAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAXRFYPFaBScqIZ%2FegPprgs4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzppsXntvg09m7KU0ACARCAO9MgUaSkWNQfZgWCG9UxYM2jQ58MaAGHxiE2z7xNy19hhD24EIg0rggTPbbpbb2mQ5TAhnkzbslYQ8fZAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPv8KFwnR%2B66tlkTO6vlS03%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL7VOegBCFDXynBvFSzFA9LMaCXW3M6nS3hZdSsbXlb45mJhT0K1Ioj5sohD0xKuuiv%2Fm%2B9cvsJs%2F7Fw%2B%2FJuxiDIU8%3D&product=jira)
 - **Demo Video:** [Watch on YouTube (2:32)](https://youtu.be/rAje5Vk7als?si=_MrVaLCIHK93G7ST)
